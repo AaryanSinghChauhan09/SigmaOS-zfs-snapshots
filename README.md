@@ -1,8 +1,6 @@
 # SigmaOS-zfs-snapshots
 
-SigmaOS component: **zfs-snapshots** — Debian-style release zfs-snapshots
-(stable/testing/unstable + updates/security) with apt-style pin
-priorities, per DISTRO_INSPIRATION_PLAN.
+SigmaOS component: **zfs-snapshots** — ZFS-style dataset snapshots. Datasets hold named snapshots; policies schedule creation (hourly/daily/weekly) and retention (keep N newest). Snapshots are immutable point-in-time records; rollback clones dataset state from a snapshot. Policy/bookkeeping layer — CoW block ops are delegated to sigmaos-zfs-integration.
 
 ## Structure
 
@@ -30,24 +28,6 @@ Related SigmaOS **Package Management** repositories:
 - [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager & records
 - [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
 - [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
 - [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
 - [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports build engine
-- [SigmaOS-zfs-integration](../SigmaOS-zfs-integration/README.md) — SigmaOS ZFS dataset engine
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-update-system](../SigmaOS-update-system/README.md) — SigmaOS rolling-release update manager
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
-- [SigmaOS-atomic-root](../SigmaOS-atomic-root/README.md) — SigmaOS atomic root updates
-- [SigmaOS-efi-boot](../SigmaOS-efi-boot/README.md) — SigmaOS EFI boot integration
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports tree
-- [SigmaOS-build-system](../SigmaOS-build-system/README.md) — SigmaOS package build system
-- [SigmaOS-pkg-solver](../SigmaOS-pkg-solver/README.md) — SigmaOS dependency solver
-- [SigmaOS-ports](../SigmaOS-ports/README.md) — SigmaOS ports build engine
-- [SigmaOS-zfs-integration](../SigmaOS-zfs-integration/README.md) — SigmaOS ZFS dataset engine
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
 - [SigmaOS-recovery-system](../SigmaOS-recovery-system/README.md) — SigmaOS snapshot & recovery utility
-- [SigmaOS-rollback](../SigmaOS-rollback/README.md) — SigmaOS transactional rollback manager
