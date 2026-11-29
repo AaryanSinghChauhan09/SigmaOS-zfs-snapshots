@@ -342,4 +342,12 @@ mod tests {
         assert_eq!(loaded.list("tank/home").len(), 1);
         assert!(!path.with_extension("tmp").exists());
     }
+
+    #[test]
+    fn default_path_returns_xdg_path() {
+        let path = SnapStore::default_path();
+        assert!(path.is_some());
+        let p = path.unwrap();
+        assert!(p.to_string_lossy().contains("snapshots"));
+    }
 }
