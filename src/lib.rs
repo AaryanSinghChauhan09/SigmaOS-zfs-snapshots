@@ -350,4 +350,186 @@ mod tests {
         let p = path.unwrap();
         assert!(p.to_string_lossy().contains("snapshots"));
     }
+
+    #[test]
+    fn dataset_invalid_name_fails() {
+        let mut s = store();
+        assert!(matches!(s.dataset(""), Err(SnapError::BadName(_))));
+        assert!(matches!(s.dataset("bad@name"), Err(SnapError::BadName(_))));
+        assert!(matches!(s.dataset("has space"), Err(SnapError::BadName(_))));
+        // Valid names
+        assert!(s.dataset("tank/home").is_ok());
+        assert!(s.dataset("pool/dataset/sub").is_ok());
+        assert!(s.dataset("valid-name_1.0").is_ok());
+    }
+
+    #[test]
+    fn snap_on_nonexistent_dataset_fails() {
+        let mut s = store();
+        assert!(matches!(
+            s.snap("nonexistent", "snap1", 1),
+            Err(SnapError::DatasetNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn snap_duplicate_name_fails() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        s.snap("tank/home", "s1", 1).unwrap();
+        assert!(matches!(
+            s.snap("tank/home", "s1", 2),
+            Err(SnapError::SnapshotExists(_, _))
+        ));
+    }
+
+    #[test]
+    fn snap_name_validation() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        // Snapshot names cannot contain /
+        assert!(matches!(
+            s.snap("tank/home", "bad/name", 1),
+            Err(SnapError::BadName(_))
+        ));
+        // Valid snapshot names
+        assert!(s.snap("tank/home", "snap-1", 1).is_ok());
+        assert!(s.snap("tank/home", "snap_2", 2).is_ok());
+        assert!(s.snap("tank/home", "snap.3", 3).is_ok());
+    }
+
+    #[test]
+    fn list_orders_by_name_descending() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        s.snap("tank/home", "aaa", 100).unwrap();
+        s.snap("tank/home", "zzz", 200).unwrap();
+        s.snap("tank/home", "mmm", 150).unwrap();
+        let list = s.list("tank/home");
+        assert_eq!(list.len(), 3);
+        // BTreeMap sorts by name, .rev() gives descending name order
+        assert_eq!(list[0].name, "zzz");
+        assert_eq!(list[1].name, "mmm");
+        assert_eq!(list[2].name, "aaa");
+    }
+
+    #[test]
+    fn multiple_datasets_independent() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        s.dataset("tank/root").unwrap();
+        s.snap("tank/home", "h1", 1).unwrap();
+        s.snap("tank/root", "r1", 1).unwrap();
+        assert_eq!(s.list("tank/home").len(), 1);
+        assert_eq!(s.list("tank/root").len(), 1);
+        // Snapshots are independent
+        s.unsnap("tank/home", "h1").unwrap();
+        assert!(s.list("tank/home").is_empty());
+        assert_eq!(s.list("tank/root").len(), 1);
+    }
+
+    #[test]
+    fn enforce_multiple_policies_tightest_wins() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        for i in 0..5 {
+            s.snap("tank/home", &format!("s{}", i), i).unwrap();
+        }
+        // Two policies with different keep values
+        s.set_policies(
+            "tank/home",
+            vec![
+                Policy {
+                    schedule: Schedule::Daily,
+                    keep: Some(3),
+                },
+                Policy {
+                    schedule: Schedule::Weekly,
+                    keep: Some(1),
+                },
+            ],
+        ).unwrap();
+        let removed = s.enforce();
+        // Tightest keep (1) should win, removing 4 snapshots
+        assert_eq!(removed[0].1.len(), 4);
+        assert_eq!(s.list("tank/home").len(), 1);
+    }
+
+    #[test]
+    fn enforce_keep_zero_removes_all() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        s.snap("tank/home", "s1", 1).unwrap();
+        s.snap("tank/home", "s2", 2).unwrap();
+        s.set_policies(
+            "tank/home",
+            vec![Policy {
+                schedule: Schedule::Daily,
+                keep: Some(0),
+            }],
+        ).unwrap();
+        let removed = s.enforce();
+        assert_eq!(removed[0].1.len(), 2);
+        assert!(s.list("tank/home").is_empty());
+    }
+
+    #[test]
+    fn schedule_as_str() {
+        assert_eq!(Schedule::Hourly.as_str(), "hourly");
+        assert_eq!(Schedule::Daily.as_str(), "daily");
+        assert_eq!(Schedule::Weekly.as_str(), "weekly");
+        assert_eq!(Schedule::Monthly.as_str(), "monthly");
+        assert_eq!(Schedule::OnDemand.as_str(), "ondemand");
+    }
+
+    #[test]
+    fn policy_keep_none_keeps_all() {
+        let mut s = store();
+        s.dataset("tank/home").unwrap();
+        for i in 0..5 {
+            s.snap("tank/home", &format!("s{}", i), i).unwrap();
+        }
+        s.set_policies(
+            "tank/home",
+            vec![Policy {
+                schedule: Schedule::Daily,
+                keep: None, // keep forever
+            }],
+        ).unwrap();
+        assert!(s.enforce().is_empty());
+        assert_eq!(s.list("tank/home").len(), 5);
+    }
+
+    #[test]
+    fn set_policies_nonexistent_dataset_fails() {
+        let mut s = store();
+        assert!(matches!(
+            s.set_policies("nonexistent", vec![]),
+            Err(SnapError::DatasetNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn unsnap_nonexistent_dataset_fails() {
+        let mut s = store();
+        assert!(matches!(
+            s.unsnap("nonexistent", "snap"),
+            Err(SnapError::DatasetNotFound(_))
+        ));
+    }
+
+    #[test]
+    fn load_corrupt_json_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("corrupt.json");
+        std::fs::write(&path, "{ invalid json").unwrap();
+        assert!(matches!(SnapStore::load(&path), Err(SnapError::Json(_))));
+    }
+
+    #[test]
+    fn load_missing_file_returns_empty() {
+        let path = PathBuf::from("/nonexistent/path/snaps.json");
+        let s = SnapStore::load(&path).unwrap();
+        assert!(s.datasets.is_empty());
+    }
 }
