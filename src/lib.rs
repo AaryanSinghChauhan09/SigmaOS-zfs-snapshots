@@ -448,7 +448,8 @@ mod tests {
                     keep: Some(1),
                 },
             ],
-        ).unwrap();
+        )
+        .unwrap();
         let removed = s.enforce();
         // Tightest keep (1) should win, removing 4 snapshots
         assert_eq!(removed[0].1.len(), 4);
@@ -467,7 +468,8 @@ mod tests {
                 schedule: Schedule::Daily,
                 keep: Some(0),
             }],
-        ).unwrap();
+        )
+        .unwrap();
         let removed = s.enforce();
         assert_eq!(removed[0].1.len(), 2);
         assert!(s.list("tank/home").is_empty());
@@ -495,7 +497,8 @@ mod tests {
                 schedule: Schedule::Daily,
                 keep: None, // keep forever
             }],
-        ).unwrap();
+        )
+        .unwrap();
         assert!(s.enforce().is_empty());
         assert_eq!(s.list("tank/home").len(), 5);
     }
