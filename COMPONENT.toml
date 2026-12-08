@@ -9,7 +9,7 @@ version = "0.1.0"
 format = "source"
 id = "sigmaos-zfs-snapshots"
 license = "GPL-3.0-or-later"
-description = ""
+description = "ZFS-style dataset snapshots with scheduled policies and retention."
 
 [component.metadata]
 category = "sigmaos"
