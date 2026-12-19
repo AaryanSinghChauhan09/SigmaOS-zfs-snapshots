@@ -1,6 +1,6 @@
 ---
 name: sigmaos-zfs-snapshots-maintenance
-description: Maintain SigmaOS-zfs-snapshots (sigmaos): ZFS-style dataset snapshots with scheduled policies and retention.
+description: "Maintain SigmaOS-zfs-snapshots (sigmaos): ZFS-style dataset snapshots with scheduled policies and retention."
 ---
 
 # SigmaOS-zfs-snapshots Maintenance & Parity Skill
