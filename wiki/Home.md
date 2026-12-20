@@ -1,6 +1,6 @@
 # SigmaOS-zfs-snapshots
 
-SigmaOS -zfs-snapshots component.
+ZFS-style dataset snapshots with scheduled policies and retention.
 
 ## Overview
 
