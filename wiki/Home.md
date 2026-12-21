@@ -4,7 +4,7 @@ ZFS-style dataset snapshots with scheduled policies and retention.
 
 ## Overview
 
-`SigmaOS-zfs-snapshots` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-zfs-snapshots` — ZFS-style dataset snapshots with scheduled policies and retention. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
