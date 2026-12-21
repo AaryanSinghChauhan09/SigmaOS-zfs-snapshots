@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-zfs-snapshots
 - **Description:** ZFS-style dataset snapshots with scheduled policies and retention.
-- **Implementation:** Rust crate — 2 source file(s), ~678 LOC
+- **Implementation:** Rust — 2 source file(s), ~678 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs(readme): regenerate from component state + real CLI usage (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
