@@ -4,7 +4,7 @@
 - **Kind:** storage
 - **Language:** Rust · **Maturity:** Stable
 - **Implementation:** Rust crate — 2 source file(s), ~678 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `zfs-snapshots`
 
 ## Next milestone
