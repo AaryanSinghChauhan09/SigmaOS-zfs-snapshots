@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "zfs-snapshots"
+name = "SigmaOS-zfs-snapshots"
 kind = "storage"
 version = "0.1.0"
 format = "source"
